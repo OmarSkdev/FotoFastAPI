@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException
+from schemas import CrearPosteo
 
 app = FastAPI()
 
@@ -27,3 +28,9 @@ def obtener_posteo(id: int):
     if id not in texto_posteos:
         raise HTTPException(status_code=404, detail="Posteo no encontrado")
     return texto_posteos.get(id)
+
+@app.post("/posteos")
+def crear_posteo(posteo: CrearPosteo):
+    nuevo_posteo = {"titulo": posteo.titulo, "contenido": posteo.contenido}
+    texto_posteos[max(texto_posteos.keys()) + 1] = nuevo_posteo
+    return nuevo_posteo
