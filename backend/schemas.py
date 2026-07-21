@@ -8,3 +8,4 @@ class CrearPosteo(BaseModel):
 class RespuestaPosteo(BaseModel):    
     titulo: str
     contenido: str
+
