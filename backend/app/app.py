@@ -82,3 +82,18 @@ async def get_feed(session: AsyncSession = Depends(get_async_session)):
         )
 
     return {"posteos": data_posteos}
+
+@app.delete("/posteo/{posteo_id}")
+async def eliminar_posteo(posteo_id: str, session: AsyncSession = Depends(get_async_session)):
+    try:
+        posteo_uuid = uuid.UUID(posteo_id)
+        resultado = await session.execute(select(Posteo).where(Posteo.id == posteo_uuid))
+        posteo = resultado.scalar_one_or_none()
+        if not posteo:
+            raise HTTPException(status_code=404, detail="Posteo no encontrado")
+        await session.delete(posteo)
+        await session.commit()
+
+        return {"message": "Posteo eliminado exitosamente"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error al eliminar el posteo: {str(e)}")
