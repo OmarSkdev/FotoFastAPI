@@ -1,6 +1,6 @@
 from fastapi import FastAPI, Form, HTTPException, File, UploadFile, Depends
 from sqlalchemy import select
-from schemas import CrearPosteo, RespuestaPosteo
+from schemas import RespuestaPosteo, CrearUsuario, ActualizarUsuario, LeerUsuario
 from db import Posteo, get_async_session, create_db_and_tables
 from sqlalchemy.ext.asyncio import AsyncSession
 from contextlib import asynccontextmanager
@@ -11,6 +11,8 @@ import shutil
 import uuid
 import tempfile
 
+from .usuarios import authentication_backend, current_user, fastapi_users
+
 
 
 @asynccontextmanager
@@ -19,6 +21,19 @@ async def lifespan(app: FastAPI):
     yield
 
 app = FastAPI(lifespan=lifespan)
+
+app.include_router(fastapi_users.get_auth_router(authentication_backend), prefix="/auth/jwt", tags=["auth"])
+
+app.include_router(
+    fastapi_users.get_register_router(LeerUsuario, CrearUsuario),
+    prefix="/auth/register",
+    tags=["auth"],
+)
+
+app.include_router(fastapi_users.get_reset_password_router(), prefix="/auth", tags=["auth"])
+app.include_router(fastapi_users.get_verify_router(LeerUsuario), prefix="/auth", tags=["auth"])
+app.include_router(fastapi_users.get_users_router(LeerUsuario, ActualizarUsuario), prefix="/users", tags=["users"])
+
 
 @app.post("/upload")
 async def upload_file(
